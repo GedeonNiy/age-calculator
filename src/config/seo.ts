@@ -20,7 +20,7 @@ export const SEO_CONFIG: Record<string, SEOData> = {
     description: 'Calculate your exact age in years, months, and days from your date of birth with this free online age calculator.',
     path: '/age-calculator',
   },
-  'view-date-difference-calculator': {
+  'view-date-difference': {
     title: 'Date Difference Calculator – Days, Months, and Years Between Dates',
     description: 'Find the precise difference between any two dates in years, months, weeks, and days using this date difference calculator.',
     path: '/date-difference',
