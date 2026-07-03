@@ -9,6 +9,12 @@ export interface SEOData {
   description: string;
   path?: string;
   noindex?: boolean;
+  breadcrumbs?: BreadcrumbItem[];
+}
+
+export interface BreadcrumbItem {
+  name: string;
+  url: string;
 }
 
 /**
@@ -63,6 +69,65 @@ export function updateStructuredData(): void {
   websiteScript.type = 'application/ld+json';
   websiteScript.textContent = JSON.stringify(websiteSchema);
   document.head.appendChild(websiteScript);
+}
+
+/**
+ * Generates breadcrumb items for a given path
+ */
+export function generateBreadcrumbs(path: string, pageTitle: string): BreadcrumbItem[] {
+  const breadcrumbs: BreadcrumbItem[] = [
+    { name: 'Home', url: BASE_URL }
+  ];
+  
+  if (path === '/') {
+    return breadcrumbs;
+  }
+  
+  // For tool pages, add "Tools" as intermediate breadcrumb
+  const toolPaths = [
+    '/age-calculator', '/date-difference', '/bmi-calculator', '/mortgage-calculator',
+    '/compound-interest', '/car-loan-calculator', '/pregnancy-due-date', '/gpa-calculator',
+    '/income-tax', '/currency-converter'
+  ];
+  
+  if (toolPaths.includes(path)) {
+    breadcrumbs.push({ name: 'Tools', url: `${BASE_URL}/tools` });
+  }
+  
+  // Add current page
+  const shortTitle = pageTitle.split(' – ')[0].split(' - ')[0];
+  breadcrumbs.push({ name: shortTitle, url: `${BASE_URL}${path}` });
+  
+  return breadcrumbs;
+}
+
+/**
+ * Updates or adds BreadcrumbList structured data
+ */
+export function updateBreadcrumbSchema(breadcrumbs: BreadcrumbItem[]): void {
+  const existingBreadcrumb = document.querySelector('script[data-schema="breadcrumb"]');
+  if (existingBreadcrumb) {
+    existingBreadcrumb.remove();
+  }
+  
+  if (breadcrumbs.length <= 1) return;
+  
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    'itemListElement': breadcrumbs.map((item, index) => ({
+      '@type': 'ListItem',
+      'position': index + 1,
+      'name': item.name,
+      'item': item.url
+    }))
+  };
+  
+  const script = document.createElement('script');
+  script.type = 'application/ld+json';
+  script.setAttribute('data-schema', 'breadcrumb');
+  script.textContent = JSON.stringify(breadcrumbSchema);
+  document.head.appendChild(script);
 }
 
 /**
@@ -124,6 +189,10 @@ export function updateSEO(data: SEOData): void {
 
   // Update structured data on page change
   updateStructuredData();
+  
+  // Update breadcrumb structured data
+  const breadcrumbs = generateBreadcrumbs(path, title);
+  updateBreadcrumbSchema(breadcrumbs);
 }
 
 /**
